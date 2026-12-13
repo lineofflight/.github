@@ -5,3 +5,6 @@ exclude:
   - docs
 title: Line of Flight
 url: https://lineofflig.ht
+
+include:
+  - .well-known
