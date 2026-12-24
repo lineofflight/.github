@@ -95,40 +95,38 @@ layout: compress
         gap: 0.5rem 1rem;
         font-family: "iA Writer Mono", monospace;
       }
-      /* Text links split by a bar, like the footer, as tall as the dial so they sit
-         level with it. Each link is padded by one character, so the bar sits a space
-         either side, and the nav pulls back by as much so the last link ends on the
-         edge, like the email in the footer */
+      /* Tap target the size of the dial, level with it */
       header nav {
         display: flex;
-        align-items: center;
         margin-left: auto;
-        margin-right: -1ch;
-        font-size: 0.9rem;
-        color: color-mix(in srgb, currentColor 55%, transparent);
       }
       header nav a {
-        position: relative;
         display: flex;
         align-items: center;
+        justify-content: center;
+        width: 68px;
         height: 68px;
-        padding: 0 1ch;
         color: inherit;
         text-decoration: none;
       }
-      /* Widen each tap target to meet the other in the middle of the bar */
-      header nav a::after {
-        content: "";
-        position: absolute;
-        inset: 0 -0.5ch;
-      }
-      header nav a:is(:hover, :focus-visible) {
-        color: CanvasText;
-      }
-      /* Shorter on phones, to match the smaller dial */
+      /* Smaller square on phones, to match the smaller dial */
       @media (max-width: 640px) {
         header nav a {
+          width: 51px;
           height: 51px;
+        }
+      }
+      .pixel {
+        --pixel-delay: 0ms;
+        opacity: 0.3;
+        transition: opacity 50ms steps(1, end) var(--pixel-delay);
+      }
+      header nav a:is(:hover, :focus-visible) .pixel {
+        opacity: 0.8;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .pixel {
+          transition: none;
         }
       }
       /* Header and footer stay put inside the border; only the middle scrolls */
@@ -139,7 +137,7 @@ layout: compress
         /* Its own scroll stops at the ends instead of moving the page */
         overscroll-behavior: contain;
         margin: 4.5rem 0 3rem;
-        /* Clicking around the figure kept selecting the greeting. The footer stays
+        /* Clicking around the figure kept selecting the heading. The footer stays
            selectable so the email can still be copied */
         -webkit-user-select: none;
         user-select: none;
@@ -150,11 +148,13 @@ layout: compress
         display: block;
         margin: 0 0.5rem 2rem;
       }
-      p {
+      p,
+      h1.lead {
         margin: 0 0 1.25rem;
       }
-      p.lead {
+      .lead {
         font-size: clamp(2rem, 4.5vw, 3.25rem);
+        font-weight: 400;
         line-height: 1.15;
         letter-spacing: -0.02em;
       }
@@ -264,6 +264,7 @@ layout: compress
       }
       /* Text sits straight on the background art */
       p,
+      h1.lead,
       footer > *,
       footer .company-info,
       footer .footer-email {
@@ -340,7 +341,6 @@ layout: compress
         }
 
         var pen;
-        var inked;
 
         /* Redraw the underline with an unsteady hand: every point of the pen stroke
            shifts up or down a touch, so no two underlines are quite alike */
@@ -384,17 +384,6 @@ layout: compress
           path.setAttribute("d", d);
         }
 
-        function updateGreeting(h) {
-          var el = document.getElementById("greeting");
-          if (!el) return;
-          var text = "Up late?";
-          if (h >= 5 && h < 8) text = "Early start?";
-          else if (h >= 8 && h < 23) text = "Hello!";
-          if (text === inked) return;
-          inked = el.textContent = text;
-          ink();
-        }
-
         function tint(hour) {
           shown = (hour % 24 + 24) % 24;
           var i = 1;
@@ -407,7 +396,6 @@ layout: compress
           /* Flip to light text where black and white contrast equally with the background */
           root.style.colorScheme = lightness < 0.565 ? "dark" : "light";
           root.style.setProperty("--company-name-gradient", lightness < 0.565 ? "var(--company-name-night)" : "var(--company-name-day)");
-          updateGreeting(shown);
           window.dispatchEvent(new Event("daylight"));
         }
 
@@ -417,7 +405,29 @@ layout: compress
         }, 60000);
 
         document.addEventListener("DOMContentLoaded", function () {
-          updateGreeting(shown);
+          ink();
+          /* Each pixel icon in the nav lights up in a fresh random order on every hover */
+          document.querySelectorAll("header nav a").forEach(function (link) {
+            var pixels = Array.from(link.querySelectorAll(".pixel"));
+            if (!pixels.length) return;
+            function shufflePixels() {
+              var order = pixels.slice();
+              for (var i = order.length - 1; i > 0; i--) {
+                var j = Math.floor(Math.random() * (i + 1));
+                var pixel = order[i];
+                order[i] = order[j];
+                order[j] = pixel;
+              }
+              order.forEach(function (pixel, index) {
+                pixel.style.setProperty("--pixel-delay", (index * 250 / (order.length - 1)).toFixed(3) + "ms");
+              });
+            }
+            shufflePixels();
+            link.addEventListener("pointerenter", shufflePixels);
+            link.addEventListener("focus", function () {
+              if (link.matches(":focus-visible")) shufflePixels();
+            });
+          });
           var dial = document.querySelector(".dial");
           if (!dial) return;
           var ctx = dial.getContext("2d");
@@ -539,7 +549,6 @@ layout: compress
         ],
         "sameAs": [
           "https://github.com/lineofflight",
-          "https://huggingface.co/lineofflight",
           "https://www.linkedin.com/company/lineofflight"
         ]
       }
@@ -551,9 +560,41 @@ layout: compress
     <header>
       <canvas class="dial" width="17" height="17" role="slider" tabindex="0" aria-label="Time of day" aria-valuemin="0" aria-valuemax="23" title="Time of day"></canvas>
       <nav>
-        <a href="https://huggingface.co/lineofflight" target="_blank" rel="noopener" aria-label="Hugging Face" title="Hugging Face">hf</a>
-        <span aria-hidden="true">|</span>
-        <a href="https://github.com/lineofflight" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">gh</a>
+        <a href="https://github.com/lineofflight" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+          <svg viewBox="0 0 20 20" width="26" height="26" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+            <defs>
+              <clipPath id="github-shape">
+                <path d="M3 0h1v1H3ZM17 0h1v1H17Z
+                  M3 1h2v1H3ZM16 1h2v1H16Z
+                  M3 2h15v1H3Z
+                  M2 3h17v1H2Z
+                  M2 4h6v1H2ZM13 4h6v1H13Z
+                  M2 5h4v1H2ZM15 5h4v1H15Z
+                  M2 6h3v1H2ZM6 6h2v1H6ZM13 6h2v1H13ZM16 6h3v1H16Z
+                  M2 7h3v1H2ZM6 7h2v1H6ZM13 7h2v1H13ZM16 7h3v1H16Z
+                  M2 8h3v1H2ZM16 8h3v1H16Z
+                  M3 9h2v1H3ZM9 9h3v1H9ZM16 9h2v1H16Z
+                  M1 10h1v1H1ZM4 10h2v1H4ZM15 10h2v1H15Z
+                  M0 11h2v1H0ZM5 11h11v1H5Z
+                  M1 12h2v1H1ZM6 12h9v1H6Z
+                  M2 13h13v1H2Z
+                  M3 14h12v1H3Z
+                  M6 15h9v1H6Z
+                  M5 16h2v1H5ZM8 16h2v1H8ZM11 16h2v1H11ZM14 16h2v1H14Z
+                  M4 17h2v1H4ZM8 17h2v1H8ZM11 17h2v1H11ZM15 17h2v1H15Z
+                  M3 18h2v1H3ZM8 18h2v1H8ZM11 18h2v1H11ZM16 18h2v1H16Z
+                  M8 19h2v1H8ZM11 19h2v1H11Z"/>
+              </clipPath>
+            </defs>
+            <g clip-path="url(#github-shape)">
+              {% for pixel in (0..99) %}
+                {% assign x = pixel | modulo: 10 | times: 2 %}
+                {% assign y = pixel | divided_by: 10 | times: 2 %}
+                <rect class="pixel" x="{{ x }}" y="{{ y }}" width="2" height="2"/>
+              {% endfor %}
+            </g>
+          </svg>
+        </a>
       </nav>
     </header>
     <main>
