@@ -230,7 +230,7 @@ layout: compress
           color-mix(in srgb, currentColor 35%, transparent) 100%
         );
       }
-      footer .company-name {
+      .company-name {
         display: inline-block;
         color: CanvasText;
         background-image: var(--company-name-gradient, var(--company-name-day));
@@ -249,7 +249,7 @@ layout: compress
         }
       }
       @media (prefers-reduced-motion: reduce) {
-        footer .company-name {
+        .company-name {
           animation: none;
           background-image: none;
           -webkit-text-fill-color: currentColor;
@@ -603,7 +603,7 @@ layout: compress
     <footer>
       <div class="footer-bar">
         <span class="company-info">
-          <span><span class="company-name">Line of Flight</span> B.V. |</span>
+          <span>Line of Flight B.V. |</span>
           <span>Amsterdam |</span>
           <span>KvK 90477014 |</span>
           <span>VAT NL865329564B01</span>
