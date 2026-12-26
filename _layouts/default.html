@@ -185,6 +185,24 @@ layout: compress
         stroke-width: 0.5;
         stroke-linejoin: round;
       }
+      .scribble:has(.company-name) svg {
+        visibility: hidden;
+      }
+      .scribble:has(.company-name)::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        height: 0.7em;
+        pointer-events: none;
+        color: CanvasText;
+        background-image: var(--company-name-gradient, var(--company-name-day));
+        background-size: 200% 100%;
+        animation: strobe 1.4s linear infinite;
+        -webkit-mask: var(--scribble-mask, url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20300%2010'%20preserveAspectRatio%3D'none'%3E%3Cpath%20d%3D'M4%205.14C10%204.6%2018%204.58%2030%204.4C90%202.8%20190%202.2%20297%202.87C215%203.05%20120%204%2040%206.5C24%207.04%209%207.59%203.5%206.74C1.5%206.32%201.5%205.32%204%205.14ZM226%204.56C248%204.28%20272%204.12%20292%204.12C272%204.42%20248%204.58%20226%204.56Z'%20fill%3D'%23000'%20stroke%3D'%23000'%20stroke-width%3D'0.5'%20stroke-linejoin%3D'round'%20vector-effect%3D'non-scaling-stroke'%2F%3E%3C%2Fsvg%3E")) 0 0 / 100% 100% no-repeat;
+        mask: var(--scribble-mask, url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20300%2010'%20preserveAspectRatio%3D'none'%3E%3Cpath%20d%3D'M4%205.14C10%204.6%2018%204.58%2030%204.4C90%202.8%20190%202.2%20297%202.87C215%203.05%20120%204%2040%206.5C24%207.04%209%207.59%203.5%206.74C1.5%206.32%201.5%205.32%204%205.14ZM226%204.56C248%204.28%20272%204.12%20292%204.12C272%204.42%20248%204.58%20226%204.56Z'%20fill%3D'%23000'%20stroke%3D'%23000'%20stroke-width%3D'0.5'%20stroke-linejoin%3D'round'%20vector-effect%3D'non-scaling-stroke'%2F%3E%3C%2Fsvg%3E")) 0 0 / 100% 100% no-repeat;
+      }
       footer {
         display: flex;
         flex-wrap: wrap;
@@ -254,6 +272,12 @@ layout: compress
           background-image: none;
           -webkit-text-fill-color: currentColor;
           color: inherit;
+        }
+        .scribble:has(.company-name) svg {
+          visibility: visible;
+        }
+        .scribble:has(.company-name)::after {
+          display: none;
         }
       }
       footer a {
@@ -382,6 +406,11 @@ layout: compress
             d += "Z";
           }
           path.setAttribute("d", d);
+          var scribble = path.closest(".scribble");
+          if (scribble && scribble.querySelector(".company-name")) {
+            var maskSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 10" preserveAspectRatio="none"><path d="' + d + '" fill="#000" stroke="#000" stroke-width="0.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
+            scribble.style.setProperty("--scribble-mask", 'url("data:image/svg+xml,' + encodeURIComponent(maskSvg) + '")');
+          }
         }
 
         function tint(hour) {
